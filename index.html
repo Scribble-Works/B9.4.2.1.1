@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B9 Supply Run | Scribble Works</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #727bcf;
+            --success: #06cc91;
+            --accent: #3ea0ad;
+            --error: #f472b6;
+            --space-deep: #020617;
+            --space-glow: #1e1b4b;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at center, var(--space-glow), var(--space-deep));
+            overflow: hidden; position: relative;
+        }
+
+        /* Particles */
+        .stars-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: twinkle var(--duration) infinite ease-in-out; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Wavy Glow Effect */
+        .cosmic-waves-container { position: absolute; bottom: 0; width: 100%; height: 50vh; background: linear-gradient(to bottom, transparent, rgba(114, 123, 207, 0.3)); z-index: 1; }
+        .waves { position: absolute; top: -120px; left: 0; width: 100%; height: 120px; }
+        .parallax > use { animation: move-forever 25s cubic-bezier(.55,.5,.45,.5) infinite; }
+        .parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s; fill: rgba(114, 123, 207, 0.2); }
+        .parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; fill: rgba(62, 160, 173, 0.3); }
+        .parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; fill: rgba(114, 123, 207, 0.4); }
+        .parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; fill: rgba(114, 123, 207, 0.6); }
+
+        @keyframes move-forever { 0% { transform: translate3d(-90px,0,0); } 100% { transform: translate3d(85px,0,0); } }
+
+        .game-container {
+            position: relative; z-index: 10; width: 90%; max-width: 460px;
+            background: rgba(255, 255, 255, 0.08); padding: 2.5rem; border-radius: 35px;
+            box-shadow: 0 0 30px rgba(114, 123, 207, 0.4); text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(15px); color: white;
+        }
+
+        .grade-tag { background: var(--accent); color: white; padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 900; margin-left: 10px; }
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 1.5rem; margin: 0; display: flex; align-items: center; justify-content: center; }
+        
+        .stats-row { display: flex; justify-content: center; gap: 15px; margin: 15px 0; }
+        .pill { background: rgba(255, 255, 255, 0.1); padding: 6px 14px; border-radius: 50px; font-weight: 800; font-size: 0.8rem; color: #cbd5e1; }
+
+        .question-card { background: rgba(0, 0, 0, 0.3); border-radius: 24px; padding: 1.5rem 1rem; margin: 15px 0; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .instruction { color: var(--accent); font-weight: 800; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; display: block; margin-bottom: 8px; }
+        
+        .fuse-container { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 15px 0; min-height: 60px; }
+        .fuse { width: 30px; height: 30px; border-radius: 5px; border: 2px solid white; }
+        .gold { background: #ffd700; }
+        .silver { background: #c0c0c0; }
+
+        .input-area { display: flex; gap: 10px; flex-direction: column; }
+        input { padding: 15px; border-radius: 15px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: white; text-align: center; font-size: 1.1rem; outline: none; }
+
+        button {
+            background: var(--primary); color: white; border: none; padding: 18px;
+            font-size: 1.1rem; font-weight: 800; border-radius: 18px; cursor: pointer;
+            width: 100%; box-shadow: 0 6px 0px #4d5494; margin-top: 10px;
+        }
+        img{float: left;}
+        button:active { transform: translateY(4px); box-shadow: none; }
+        #feedback { margin-top: 1rem; font-weight: 800; border-radius: 12px; padding: 10px; display: none; }
+        .correct { background: var(--success); display: block !important; }
+        .wrong { background: var(--error); display: block !important; }
+    </style>
+</head>
+<body>
+
+    <div class="stars-container" id="stars"></div>
+
+    <div class="cosmic-waves-container">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" /></defs>
+            <g class="parallax">
+                <use xlink:href="#gentle-wave" x="48" y="0" />
+                <use xlink:href="#gentle-wave" x="48" y="3" />
+                <use xlink:href="#gentle-wave" x="48" y="5" />
+                <use xlink:href="#gentle-wave" x="48" y="7" />
+            </g>
+        </svg>
+    </div>
+
+    <div class="game-container" id="game-card">
+        <div id="game-ui">
+            <img src="asset/photo_2026-02-10_07-43-14-removebg-preview.png" alt="logo" height="50">
+            <h1>SUPPLY RUN <span class="grade-tag">Basic 9</span></h1>
+            <p>B9.4.2.1.1. Perform a probability experiment involving two dependent events e.g. drawing coloured bottle tops from a bag without replacement</p>
+            <div class="stats-row">
+                <div class="pill">STARS: <span id="score" style="color:var(--success)">0</span></div>
+                <div class="pill" id="q-num">CRATE 1/10</div>
+            </div>
+
+            <div class="question-card">
+                <span class="instruction">CRATE INVENTORY</span>
+                <div class="fuse-container" id="fuses"></div>
+                <div id="target-text" style="font-size: 0.9rem; font-weight: 700;">Calculate the probability of drawing 2 Gold Fuses.</div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="user-ans" placeholder="Answer (e.g., 6/90)" autocomplete="off">
+                <button onclick="checkAnswer()">DRAW FUSES</button>
+            </div>
+            <div id="feedback"></div>
+        </div>
+
+        <div id="celebration" style="display:none">
+            <span style="font-size:4rem">🚀</span>
+            <h1>THRUSTERS ONLINE</h1>
+            <p>You correctly calculated the odds under pressure.</p>
+            <p>Final Score: <span id="final-score" style="color:var(--success)">0</span> STARS</p>
+            <button onclick="location.reload()">NEW RUN</button>
+        </div>
+    </div>
+
+    <script>
+        const starBox = document.getElementById('stars');
+        for (let i = 0; i < 80; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+            star.style.width = star.style.height = Math.random() * 3 + 'px';
+            starBox.appendChild(star);
+        }
+
+        let score = 0, qCount = 0, currentAnswer = "";
+        
+        function generate() {
+            if (qCount >= 10) {
+                document.getElementById('game-ui').style.display = 'none';
+                document.getElementById('final-score').innerText = score;
+                document.getElementById('celebration').style.display = 'block';
+                return;
+            }
+            
+            const goldCount = Math.floor(Math.random() * 3) + 3; // 3, 4, or 5
+            const silverCount = Math.floor(Math.random() * 3) + 4; // 4, 5, or 6
+            const total = goldCount + silverCount;
+            
+            const fContainer = document.getElementById('fuses');
+            fContainer.innerHTML = '';
+            for(let i=0; i<goldCount; i++) fContainer.innerHTML += '<div class="fuse gold"></div>';
+            for(let i=0; i<silverCount; i++) fContainer.innerHTML += '<div class="fuse silver"></div>';
+            
+            const topNum = goldCount * (goldCount - 1);
+            const bottomNum = total * (total - 1);
+            currentAnswer = `${topNum}/${bottomNum}`;
+
+            document.getElementById('q-num').innerText = `CRATE ${qCount + 1}/10`;
+            document.getElementById('user-ans').value = '';
+            document.getElementById('feedback').style.display = 'none';
+        }
+
+        function checkAnswer() {
+            const user = document.getElementById('user-ans').value.trim();
+            const fb = document.getElementById('feedback');
+            
+            if (user === currentAnswer) {
+                score += 10;
+                fb.innerText = "SUCCESSFUL INSTALL!"; fb.className = "correct";
+            } else {
+                fb.innerText = "FUSE SHORT-CIRCUIT! Correct: " + currentAnswer; fb.className = "wrong";
+            }
+            
+            qCount++;
+            document.getElementById('score').innerText = score;
+            setTimeout(generate, 2000);
+        }
+
+        generate();
+    </script>
+</body>
+</html>
